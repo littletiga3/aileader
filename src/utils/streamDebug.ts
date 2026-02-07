@@ -64,16 +64,12 @@ export class StreamDebugger {
 
 // 流式输出模拟器（用于测试）
 export class StreamSimulator {
-  static simulateStream(content: string, delay: number = 50): AsyncGenerator<string> {
-    return {
-      async *[Symbol.asyncIterator]() {
-        const chars = content.split('');
-        for (const char of chars) {
-          await new Promise(resolve => setTimeout(resolve, delay));
-          yield char;
-        }
-      }
-    };
+  static async *simulateStream(content: string, delay: number = 50): AsyncGenerator<string> {
+    const chars = content.split('');
+    for (const char of chars) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      yield char;
+    }
   }
 
   static async testStream(modelAdapter: any, prompt: string): Promise<void> {

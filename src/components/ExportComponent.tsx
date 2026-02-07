@@ -7,13 +7,15 @@ interface ExportComponentProps {
   tasks?: Task[];
   finalResult?: string;
   type: 'single' | 'all' | 'bundle';
+  model?: string;
 }
 
 const ExportComponent: React.FC<ExportComponentProps> = ({ 
   task, 
   tasks = [], 
   finalResult = '',
-  type 
+  type,
+  model = 'qwen3:8b'
 }) => {
   const [exportFormat, setExportFormat] = useState<'markdown' | 'text' | 'pdf'>('markdown');
   const [showBundleStructure, setShowBundleStructure] = useState(false);
@@ -26,21 +28,21 @@ const ExportComponent: React.FC<ExportComponentProps> = ({
     switch (type) {
       case 'single':
         if (task) {
-          content = ExportManager.exportTaskResult(task, exportFormat === 'pdf' ? 'markdown' : exportFormat);
+          content = ExportManager.exportTaskResult(task, exportFormat === 'pdf' ? 'markdown' : exportFormat, model);
           filename = `${task.title}.${exportFormat === 'markdown' ? 'md' : exportFormat === 'text' ? 'txt' : 'pdf'}`;
         }
         break;
         
       case 'all':
         if (tasks.length > 0) {
-          content = ExportManager.exportAllResults(tasks, finalResult, exportFormat === 'pdf' ? 'markdown' : exportFormat);
+          content = ExportManager.exportAllResults(tasks, finalResult, exportFormat === 'pdf' ? 'markdown' : exportFormat, model);
           filename = `任务报告_${new Date().getTime()}.${exportFormat === 'markdown' ? 'md' : exportFormat === 'text' ? 'txt' : 'pdf'}`;
         }
         break;
         
       case 'bundle':
         if (tasks.length > 0) {
-          ExportManager.createZipExport(tasks, finalResult, bundleStructure);
+          ExportManager.createZipExport(tasks, bundleStructure, model);
           return;
         }
         break;
@@ -58,7 +60,7 @@ const ExportComponent: React.FC<ExportComponentProps> = ({
         const isValid = bundleStructure.includes(':') || bundleStructure.includes('->');
         if (isValid) {
           setShowBundleStructure(false);
-          ExportManager.createZipExport(tasks, finalResult, bundleStructure);
+          ExportManager.createZipExport(tasks, bundleStructure, model);
         } else {
           alert('结构指令无效，请按示例格式重新输入');
         }
@@ -67,7 +69,7 @@ const ExportComponent: React.FC<ExportComponentProps> = ({
       }
     } else {
       // 默认打包所有内容
-      ExportManager.createZipExport(tasks, finalResult);
+      ExportManager.createZipExport(tasks, undefined, model);
       setShowBundleStructure(false);
     }
   };

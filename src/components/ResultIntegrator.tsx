@@ -19,7 +19,6 @@ const ResultIntegrator: React.FC<ResultIntegratorProps> = ({
   const [integrationResult, setIntegrationResult] = useState('');
   const [stopGeneration, setStopGeneration] = useState(false);
   const [integrationCompleted, setIntegrationCompleted] = useState(false);
-  const [hasValidContent, setHasValidContent] = useState(false);
 
   const handleOptionSelect = (option: 'auto' | 'custom') => {
     setIntegrationOption(option);
@@ -45,34 +44,22 @@ const ResultIntegrator: React.FC<ResultIntegratorProps> = ({
       }
 
       let accumulatedResult = '';
-      let chunkCount = 0;
       
       await modelAdapter.chatStream(prompt, (chunk: string) => {
         if (stopGeneration) return;
         accumulatedResult += chunk;
-        chunkCount++;
         
         // 实时更新显示
         setIntegrationResult(accumulatedResult);
-        
-        // 实时验证内容有效性
-        if (accumulatedResult.length > 50) {
-          setHasValidContent(true);
-        }
       });
 
       if (!stopGeneration) {
         // 最终更新确保完整内容显示
         setIntegrationResult(accumulatedResult);
         setIntegrationCompleted(true);
-        setHasValidContent(true);
         
-        // 给用户时间查看结果
-        setTimeout(() => {
-          if (!stopGeneration) {
-            onIntegrationComplete(accumulatedResult);
-          }
-        }, 2000);
+        // 直接调用onIntegrationComplete，不需要延迟
+        onIntegrationComplete(accumulatedResult);
       }
     } catch (error) {
       console.error('Integration failed:', error);
@@ -89,7 +76,6 @@ const ResultIntegrator: React.FC<ResultIntegratorProps> = ({
     setStopGeneration(true);
     setIsIntegrating(false);
     setIntegrationCompleted(false);
-    setHasValidContent(false);
   };
 
   if (!integrationOption) {

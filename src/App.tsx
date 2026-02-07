@@ -7,7 +7,7 @@ import ExportComponent from './components/ExportComponent';
 import ModelConfigManager from './components/ModelConfigManager';
 import ModelAdapter from './services/modelAdapter';
 import ConversationManager from './services/conversationManager';
-import { Task, ModelConfig, Conversation } from './types';
+import { Task, ModelConfig } from './types';
 import { DEFAULT_MODEL_CONFIG } from './config';
 import './App.css';
 
@@ -361,7 +361,8 @@ const App: React.FC = () => {
                       <span>📄 {task.title}</span>
                       <ExportComponent 
                         task={task} 
-                        type="single" 
+                        type="single"
+                        model={modelConfig.model}
                       />
                     </div>
                   ))}
@@ -370,14 +371,16 @@ const App: React.FC = () => {
                     <ExportComponent 
                       tasks={tasks} 
                       finalResult={finalResult}
-                      type="all" 
+                      type="all"
+                      model={modelConfig.model}
                     />
                   </div>
                   <div className="bundle-export">
                     <ExportComponent 
                       tasks={tasks} 
                       finalResult={finalResult}
-                      type="bundle" 
+                      type="bundle"
+                      model={modelConfig.model}
                     />
                   </div>
                 </div>
